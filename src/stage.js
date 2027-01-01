@@ -47,18 +47,18 @@ function studio(renderer) {
   return env;
 }
 
-/** Where the waffle sits in each section, for a window of this size. */
+/** Where the waffle sits in each section, for a window of this size. The hero numbers are repeated as --cx, --cy and --size in style.css. */
 function posesFor(w, h) {
   const vw = VIEW_H * (w / h);
   return w / h > 1 && w > 760
-    ? { hero: { x: vw * 0.208, y: 0.14, s: Math.min(1.02, (vw * 0.5) / 5.9) }, build: { x: -vw * 0.25, y: 0, s: Math.min(1.04, (vw * 0.43) / 5.8) } }
-    : { hero: { x: 0, y: VIEW_H * 0.2, s: Math.min(0.66, vw / 5.5) }, build: { x: 0, y: VIEW_H * 0.295, s: Math.min(0.56, vw / 6.2) } };
+    ? { hero: { x: vw * 0.23, y: 0, s: Math.min(1.12, (vw * 0.51) / 5.9) }, build: { x: -vw * 0.25, y: 0, s: Math.min(1.04, (vw * 0.43) / 5.8) } }
+    : { hero: { x: 0, y: VIEW_H * 0.22, s: Math.min(0.6, (vw * 0.84) / 5.9) }, build: { x: 0, y: VIEW_H * 0.33, s: Math.min(0.5, vw / 6.2) } };
 }
 
 /** Where the hero portal sits on screen, in CSS pixels. Works before the 3D has loaded. */
 export function portalSpot() {
   const { x, y, s } = posesFor(innerWidth, innerHeight).hero, px = innerHeight / VIEW_H;
-  return { x: innerWidth / 2 + x * px, y: innerHeight / 2 - y * px, r: 2.95 * s * px, closed: (2.95 * s * 0.36 * px * 2) / DISC_PX };
+  return { x: innerWidth / 2 + x * px, y: innerHeight / 2 - y * px, r: 2.95 * s * px };
 }
 
 export class Stage {
@@ -67,13 +67,14 @@ export class Stage {
     this.disc = disc;
     this.reduced = reduced;
     const small = Math.min(innerWidth, innerHeight) < 600;
+    const weak = (navigator.deviceMemory ?? 8) <= 4 && (navigator.hardwareConcurrency ?? 8) <= 4; // budget phones
     const renderer = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }));
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false; // refreshed every other frame in tick()
-    this.pixelRatio = Math.min(devicePixelRatio || 1, 1.75);
+    this.pixelRatio = Math.min(devicePixelRatio || 1, weak ? 1.25 : 1.75);
     this.pace = { n: 0, sum: 0 };
 
     const scene = (this.scene = new THREE.Scene());
@@ -84,7 +85,7 @@ export class Stage {
 
     const key = (this.key = new THREE.DirectionalLight('#fff1dc', 2.5));
     key.castShadow = true;
-    key.shadow.mapSize.setScalar(1024);
+    key.shadow.mapSize.setScalar(weak ? 512 : 1024);
     Object.assign(key.shadow.camera, { left: -3.6, right: 3.6, top: 3.6, bottom: -3.6, near: 2, far: 24 });
     key.shadow.normalBias = 0.025;
     key.shadow.bias = -0.0004;
@@ -100,8 +101,7 @@ export class Stage {
     this.root.add(this.tilt);
     this.tilt.add(this.spin);
 
-    this.detail = small ? 180 : 204;
-    this.reveal = new Spring(reduced ? 1 : 0, 70, 9.5);
+    this.detail = weak ? 156 : small ? 180 : 204;
     this.orbitSpread = new Spring(reduced ? 1 : 0, 26, 7.5);
     this.pop = new Spring(1, 60, 10);
     this.bump = new Spring(0, 260, 15);
@@ -142,8 +142,6 @@ export class Stage {
     this.resize();
   }
 
-  get opened() { return this.reveal.to === 1; }
-
   // ---- Changing the waffle ----
 
   setTheme(sauceId) {
@@ -154,8 +152,8 @@ export class Stage {
   setBatter(id) { this.waffle.setBatter(id); this.bump.v -= 0.8; }
 
   setSauce(id, { instant = false } = {}) {
-    if (id === this.currentSauce) return;
     const { uniforms: u, mesh } = this.sauce;
+    if (id === this.currentSauce) { if (!id) mesh.visible = false; return; }
     const had = this.currentSauce;
     this.currentSauce = id;
     this.pile.sauced = !!id;
@@ -190,6 +188,7 @@ export class Stage {
   /** Puts a finished waffle on show with no animation. */
   show({ batter, sauce, toppings }) {
     this.pile.clear();
+    this.pile.seed = 1; // the toppings land exactly where they do in the still pictures
     this.waffle.setBatter(batter);
     this.currentSauce = null;
     this.setSauce(sauce, { instant: true });
@@ -197,16 +196,22 @@ export class Stage {
     this.orbit.set(toppings);
   }
 
-  open() {
-    if (this.opened) return;
-    this.reveal.to = 1;
+  /** Takes over from the still picture: the loose ingredients fly out and start to circle. */
+  open() { this.orbitSpread.to = 1; }
+
+  /** Puts a signature waffle on the builder's plate, with its toppings dropping in. */
+  serve({ batter, sauce, toppings }) {
+    this.pile.clear();
+    this.setBatter(batter);
+    this.currentSauce = null;
+    this.setSauce(sauce, { instant: true });
+    this.setToppings(toppings);
+    this.orbit.set(toppings);
     this.orbitSpread.to = 1;
-    this.yawSpeed = 5;
   }
 
   /** After the whirlpool: spin in shut inside the iron, spring open, pour, drop, orbit. */
   arrive(recipe) {
-    this.reveal.set(1);
     if (this.reduced) { this.show(recipe); this.orbitSpread.set(1); return; }
     this.pile.clear();
     this.waffle.setBatter(recipe.batter);
@@ -255,7 +260,7 @@ export class Stage {
     this.time += dt;
     const p = smooth(0.05, 0.95, this.scroll);
     const { hero, build } = this.poses;
-    const reveal = this.reveal.step(dt), pop = this.pop.step(dt), bump = this.bump.step(dt);
+    const pop = this.pop.step(dt), bump = this.bump.step(dt);
     const ptr = this.pointer;
     ptr.sx += (ptr.x - ptr.sx) * Math.min(1, dt * 5);
     ptr.sy += (ptr.y - ptr.sy) * Math.min(1, dt * 5);
@@ -264,11 +269,10 @@ export class Stage {
     this.runSauce(dt);
 
     // Waffle
-    const open = mix(reveal, 1, p);
     const x = mix(hero.x, build.x, p), y = mix(hero.y, build.y, p), s = mix(hero.s, build.s, p);
     const float = this.reduced ? 0 : Math.sin(this.time * 1.1) * 0.05 * (1 - p);
     this.root.position.set(x, y + float + bump * 0.12, 0);
-    this.root.scale.setScalar(s * mix(0.36, 1, open) * pop);
+    this.root.scale.setScalar(s * pop);
     this.tilt.rotation.set(mix(0.98, 0.86, p) + ptr.sy * 0.1, ptr.sx * 0.16 * (1 - p * 0.5) - Math.atan(x / CAM_Z) * p, mix(-0.14, 0, p));
     this.yawSpeed *= Math.exp(-dt * 2.4);
     const idle = this.reduced || this.dragging ? 0 : mix(0.16, 0, p);
@@ -288,8 +292,7 @@ export class Stage {
 
     // Portal
     const px = innerHeight / VIEW_H;
-    const pulse = this.opened || this.reduced ? 0 : 0.04 * Math.sin(this.time * 4);
-    const rDisc = 2.95 * hero.s * mix(0.36 + pulse, 1, reveal) * (1 - smooth(0.1, 0.7, this.scroll));
+    const rDisc = 2.95 * hero.s * (1 - smooth(0.1, 0.7, this.scroll));
     const dx = innerWidth / 2 + mix(hero.x, x, 0.5) * px, dy = innerHeight / 2 - hero.y * px;
     this.disc.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${Math.max(0, (rDisc * px * 2) / DISC_PX).toFixed(4)})`;
 
@@ -376,7 +379,29 @@ export class Stage {
   /** Prepares all materials in the background while the page stays usable. */
   compile() { return this.renderer.compileAsync(this.scene, this.camera); }
 
-  /** Small pictures of each topping for the buttons, taken from the real models. */
+  /**
+   * A still of a finished waffle on a clear background, used by tools/pictures.mjs. The frame is as wide as the circle behind it.
+   * `at` is where the waffle sits in the scene, `plated` gives the builder's view of it on the plate.
+   */
+  portrait(recipe, { size, at = { x: 0, y: 0, s: 1 }, plated = false }) {
+    this.finishArrival();
+    this.show(recipe);
+    this.poses = { hero: at, build: at };
+    this.pop.set(1); this.bump.set(0); this.orbitSpread.set(0);
+    Object.assign(this, { time: 0, yaw: 0.5, yawSpeed: 0, scroll: plated ? 1 : 0, pointer: { x: 0, y: 0, sx: 0, sy: 0 } });
+    const px = size / (5.9 * at.s), h = VIEW_H * px, cam = this.camera;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(size, size, false);
+    cam.aspect = 1;
+    cam.setViewOffset(h, h, h / 2 + at.x * px - size / 2, h / 2 - at.y * px - size / 2, size, size);
+    for (let i = 0; i < 3; i++) this.tick(0);
+    const picture = this.canvas.toDataURL('image/webp', 0.86);
+    cam.clearViewOffset();
+    this.resize();
+    return picture;
+  }
+
+  /** Small pictures of each topping for the buttons, taken from the real models. Used by tools/pictures.mjs. */
   async thumbnails(pause, size = 168) {
     const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
     cam.position.set(0, 1.9, 3);
@@ -403,7 +428,7 @@ export class Stage {
       mesh.scale.setScalar(0.62 / (count === 1 ? m.r * 1.15 : m.r * (count === 8 ? 2.75 : 2.1)));
       this.scene.add(mesh);
       this.renderer.render(this.scene, cam);
-      out[id] = this.canvas.toDataURL('image/png');
+      out[id] = this.canvas.toDataURL('image/webp', 0.88);
       this.scene.remove(mesh);
       mesh.dispose();
       await pause();

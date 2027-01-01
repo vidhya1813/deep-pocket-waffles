@@ -1,11 +1,29 @@
 // Writes the menu, prices and shop details from data.js straight into index.html when the site is built.
 // Search engines, link previews and AI tools often read a page without running it, so the words have to be in the file.
 import { SHOP, BATTERS, SAUCES, TOPPINGS, FLAVOURS, sauceOf, money, priceOf, nameOf } from './data.js';
+import { partsOf } from './order.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const first = FLAVOURS[0];
 const dot = (s) => `<span class="dot" style="--lo:${s.color};--hi:${s.thin}"></span>`;
 const option = (id, on, inner) => `<button type="button" data-id="${id}" aria-pressed="${on}">${inner}</button>`;
+const tick = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg>';
+/** One waffle or one sauce: a round mark, and picking one drops the other. */
+const radio = (group, id, on, name, price, lead = '') => `<label data-id="${id}"><input type="radio" name="${group}" value="${id}"${on ? ' checked' : ''}>${lead}<span>${esc(name)} <small>${price}</small></span>${tick}</label>`;
+/** As many toppings as you like: a square mark. */
+const check = (t, on) => `<label data-id="${t.id}"><input type="checkbox" name="topping" value="${t.id}"${on ? ' checked' : ''}><img src="images/topping-${t.id}.webp" alt="" width="56" height="56" loading="lazy"><span>${esc(t.name)} <small>${money(t.price)}</small></span>${tick}</label>`;
+
+/** A signature waffle, in the colours of its own sauce. */
+function card(f, i) {
+  const s = sauceOf(f.sauce), { bg, bg2, ink, disc } = s.theme, name = esc(nameOf(f));
+  return `<li class="card" style="--bg:${bg};--bg2:${bg2};--ink:${ink};--disc1:${disc[0]};--disc2:${disc[1]}">
+          <img src="images/waffle-${f.id}.webp" alt="${name}: ${esc(partsOf(f).map(([n]) => n.toLowerCase()).join(', '))}" width="720" height="720" loading="lazy">
+          <div class="name"><h3>${name}</h3><strong>${money(priceOf(f))}</strong></div>
+          <p>${esc(f.blurb)}</p>
+          <ul class="parts">${partsOf(f).map(([n]) => `<li>${esc(n)}</li>`).join('')}</ul>
+          <div class="actions"><button class="solid" type="button" data-add="${i}">Add to order<span class="sr">: ${name}</span></button><button class="line" type="button" data-customise="${i}">Customise<span class="sr"> ${name}</span></button></div>
+        </li>`;
+}
 const digits = (s) => s.replace(/[^\d+]/g, '');
 
 const LINKS = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']].filter(([k]) => SHOP[k]);
@@ -51,10 +69,12 @@ export const fills = {
   structured: structured(),
   price: money(priceOf(first)),
   flavours: FLAVOURS.map((f, i) => option(f.id, i === 0, `${dot(sauceOf(f.sauce))}<span>${esc(nameOf(f))}</span>`)).join('\n        '),
-  batters: BATTERS.map((b) => option(b.id, b.id === first.batter, `<span>${esc(b.name)}</span> <small>${money(SHOP.basePrice + b.price)}</small>`)).join('\n            '),
-  sauces: SAUCES.map((s) => option(s.id, s.id === first.sauce, `${dot(s)}<span>${esc(s.name)}</span> <small>${money(s.price)}</small>`)).join('\n            '),
-  toppings: TOPPINGS.map((t) => option(t.id, first.toppings.includes(t.id), `<i class="pic"></i><b>${esc(t.name)}</b> <small>${money(t.price)}</small>`)).join('\n          '),
-  list: FLAVOURS.map((f, i) => `<li><button class="see" type="button" data-flavour="${i}"><b>${esc(nameOf(f))}</b> <span>${esc(f.blurb)}</span> <strong>${money(priceOf(f))}</strong></button><button class="plain" type="button" data-add="${i}" aria-label="Add ${esc(nameOf(f))} to your order">Add</button></li>`).join('\n        '),
+  batters: BATTERS.map((b) => radio('batter', b.id, b.id === first.batter, b.name, money(SHOP.basePrice + b.price))).join('\n            '),
+  sauces: [...SAUCES.map((s) => radio('sauce', s.id, s.id === first.sauce, s.name, money(s.price), dot(s))), radio('sauce', 'none', false, 'No sauce', money(0), '<span class="dot none"></span>')].join('\n            '),
+  toppings: TOPPINGS.map((t) => check(t, first.toppings.includes(t.id))).join('\n            '),
+  receipt: partsOf(first).map(([n, p]) => `<li><span>${esc(n)}</span><span>${money(p)}</span></li>`).join(''),
+  total: money(priceOf(first)),
+  cards: FLAVOURS.map(card).join('\n        '),
   story: SHOP.story ? `<section class="story" id="story"><h2>Our story</h2><p>${esc(SHOP.story)}</p></section>` : '',
   contact: contact(),
   year: String(new Date().getFullYear()),

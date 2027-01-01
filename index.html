@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deep Pocket Waffles</title>
+  <title>Deep Pocket Waffles: build your own waffle, order on WhatsApp</title>
   <meta name="claude:search" content="An animated ad website for a waffle shop called Deep Pocket. Visitors fall through a sauce whirlpool between four signature waffles shown in 3D, then build their own by choosing a waffle, a sauce and toppings that drop onto it, with a live price and a WhatsApp order link. Bold colours that change with each flavour. Also known as a landing page, menu or waffle builder.">
   <meta name="description" content="Waffles with pockets deep enough to hold the sauce. Pick a signature or build your own, topping by topping.">
   <!-- What WhatsApp, Facebook and others show when the link is shared. Addresses here must be complete. -->
@@ -21,105 +21,145 @@
   <meta name="theme-color" content="#24110b">
   <link rel="canonical" href="https://deep-pocket-waffles.vercel.app/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23c9822f'/%3E%3Cpath fill='%2335150a' d='M6.5 6.5H15V15H6.500zM17 6.500h8.500V15H17zM6.500 17H15v8.500H6.500z'/%3E%3Cpath fill='%23fbe7cd' d='M17 17h8.500v8.500H17z'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="dist/app.css">
   <!-- build:structured --><script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Deep Pocket Waffles","url":"https://deep-pocket-waffles.vercel.app/","image":"https://deep-pocket-waffles.vercel.app/share.jpg","servesCuisine":"Waffles","hasMenu":{"@type":"Menu","hasMenuSection":[{"@type":"MenuSection","name":"Signature waffles","hasMenuItem":[{"@type":"MenuItem","name":"Midnight Cocoa","description":"Hot dark chocolate in every pocket, vanilla gelato on top, strawberries to cut through it.","offers":{"@type":"Offer","price":319,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Salted Caramel","description":"Burnt-sugar caramel, sea-salted toffee and ripe banana, with butter melting through the middle.","offers":{"@type":"Offer","price":269,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Berry Riot","description":"Sharp raspberry sauce, two kinds of berry, whipped cream and toasted marshmallows.","offers":{"@type":"Offer","price":354,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Pistachio Cloud","description":"A cocoa waffle under warm pistachio cream, with chopped nuts and crisp cocoa biscuits.","offers":{"@type":"Offer","price":329,"priceCurrency":"INR"}}]},{"@type":"MenuSection","name":"Waffles","hasMenuItem":[{"@type":"MenuItem","name":"Classic waffle","offers":{"@type":"Offer","price":149,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Cocoa waffle","offers":{"@type":"Offer","price":169,"priceCurrency":"INR"}}]},{"@type":"MenuSection","name":"Sauces","hasMenuItem":[{"@type":"MenuItem","name":"Chocolate sauce","offers":{"@type":"Offer","price":30,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Caramel sauce","offers":{"@type":"Offer","price":30,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Raspberry sauce","offers":{"@type":"Offer","price":35,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Pistachio sauce","offers":{"@type":"Offer","price":45,"priceCurrency":"INR"}}]},{"@type":"MenuSection","name":"Toppings","hasMenuItem":[{"@type":"MenuItem","name":"Strawberries","offers":{"@type":"Offer","price":50,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Vanilla gelato","offers":{"@type":"Offer","price":60,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Whipped cream","offers":{"@type":"Offer","price":35,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Blueberries","offers":{"@type":"Offer","price":55,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Banana","offers":{"@type":"Offer","price":30,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Butter","offers":{"@type":"Offer","price":20,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Salted toffee","offers":{"@type":"Offer","price":40,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Choc chips","offers":{"@type":"Offer","price":30,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Pistachios","offers":{"@type":"Offer","price":45,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Marshmallows","offers":{"@type":"Offer","price":30,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Cocoa biscuits","offers":{"@type":"Offer","price":35,"priceCurrency":"INR"}},{"@type":"MenuItem","name":"Sprinkles","offers":{"@type":"Offer","price":20,"priceCurrency":"INR"}}]}]}}</script><!-- /build:structured -->
 </head>
 <body class="loading">
+  <a class="skip" href="#build">Skip to building a waffle</a>
   <div id="disc" aria-hidden="true"></div>
   <canvas id="stage" aria-hidden="true"></canvas>
 
   <header>
     <a class="mark" href="#top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2"/><rect x="17" y="6.5" width="8.5" height="8.5" rx="2"/><rect x="6.5" y="17" width="8.5" height="8.5" rx="2"/><rect class="full" x="17" y="17" width="8.5" height="8.5" rx="2"/></svg>Deep Pocket</a>
-    <button class="burger" type="button" popovertarget="nav" aria-label="Open the site menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav id="nav" popover aria-label="Main">
-      <a href="#menu">Menu</a>
-      <a href="#build">Build yours</a>
-      <a href="#questions">Questions</a>
-    </nav>
+    <div class="tail">
+      <nav id="nav" popover aria-label="Main">
+        <a href="#menu">Menu</a>
+        <a href="#build">Build yours</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <button id="cart" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="word">Order</span> <b id="cart-count">0</b><span class="sr"> waffles in your order</span></button>
+      <button class="burger" type="button" popovertarget="nav" aria-label="Open the site menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="top">
+      <!-- The waffle as a picture, so it is there before the 3D has loaded and stays if it never does. -->
+      <div class="halo" aria-hidden="true"></div>
+      <picture id="poster"><source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="images/hero.webp"><img src="images/waffle-cocoa.webp" alt="A round waffle with chocolate sauce, strawberries, choc chips and a scoop of vanilla gelato" width="1000" height="1000" fetchpriority="high"></picture>
       <p class="lead">Fresh waffles, made to order</p>
       <h1 id="title" aria-live="polite"><span>Midnight</span> <span>Cocoa</span></h1>
       <div class="pitch">
         <p id="blurb">Hot dark chocolate in every pocket, vanilla gelato on top, strawberries to cut through it.</p>
         <div class="actions">
           <strong id="price"><!-- build:price -->₹319<!-- /build:price --></strong>
-          <button class="solid" id="next" type="button">Fall into Salted Caramel</button>
-          <a class="plain" href="#build">Add your toppings</a>
+          <a class="solid" href="#build">Build your waffle</a>
+          <a class="line" href="#menu">Explore menu</a>
         </div>
       </div>
-      <button id="portal" type="button" aria-label="Open the waffle"></button>
+      <button id="portal" type="button" aria-label="Next flavour" tabindex="-1"></button>
       <div class="flavours" id="flavours" role="group" aria-label="Flavours">
         <!-- build:flavours --><button type="button" data-id="cocoa" aria-pressed="true"><span class="dot" style="--lo:#35150a;--hi:#6d3417"></span><span>Midnight Cocoa</span></button>
         <button type="button" data-id="caramel" aria-pressed="false"><span class="dot" style="--lo:#a14a08;--hi:#eda33a"></span><span>Salted Caramel</span></button>
         <button type="button" data-id="berry" aria-pressed="false"><span class="dot" style="--lo:#8f0a2a;--hi:#e0274f"></span><span>Berry Riot</span></button>
         <button type="button" data-id="pistachio" aria-pressed="false"><span class="dot" style="--lo:#8d9b4a;--hi:#d6dea6"></span><span>Pistachio Cloud</span></button><!-- /build:flavours -->
+        <button id="next" type="button"><span>Fall into Salted Caramel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </section>
 
-    <section class="build" id="build">
-      <div class="window" id="window" aria-hidden="true"></div>
+    <section class="build" id="build" aria-labelledby="build-title">
+      <div class="window" id="window" aria-hidden="true"><div id="still"><img src="images/base-classic-chocolate.webp" alt="" width="560" height="560" loading="lazy"></div></div>
       <div class="panel">
-        <h2>Fill every pocket.</h2>
-        <div class="row">
-          <fieldset><legend>Waffle</legend><div class="picks" id="batters">
-            <!-- build:batters --><button type="button" data-id="classic" aria-pressed="true"><span>Classic</span> <small>₹149</small></button>
-            <button type="button" data-id="cocoa" aria-pressed="false"><span>Cocoa</span> <small>₹169</small></button><!-- /build:batters -->
-          </div></fieldset>
-          <fieldset><legend>Sauce</legend><div class="picks" id="sauces">
-            <!-- build:sauces --><button type="button" data-id="chocolate" aria-pressed="true"><span class="dot" style="--lo:#35150a;--hi:#6d3417"></span><span>Chocolate</span> <small>₹30</small></button>
-            <button type="button" data-id="caramel" aria-pressed="false"><span class="dot" style="--lo:#a14a08;--hi:#eda33a"></span><span>Caramel</span> <small>₹30</small></button>
-            <button type="button" data-id="berry" aria-pressed="false"><span class="dot" style="--lo:#8f0a2a;--hi:#e0274f"></span><span>Raspberry</span> <small>₹35</small></button>
-            <button type="button" data-id="pistachio" aria-pressed="false"><span class="dot" style="--lo:#8d9b4a;--hi:#d6dea6"></span><span>Pistachio</span> <small>₹45</small></button><!-- /build:sauces -->
-          </div></fieldset>
+        <div class="intro">
+          <h2 id="build-title" tabindex="-1">Fill every pocket.</h2>
+          <div class="tools">
+            <button id="surprise" type="button"><b>Surprise me</b> <small>Picks a random waffle</small></button>
+            <button id="clear" type="button"><b>Start plain</b> <small>No sauce, no toppings</small></button>
+          </div>
         </div>
-        <fieldset class="tops"><legend>Toppings</legend>
-          <div class="tools"><button id="surprise" type="button">Surprise me</button><button id="clear" type="button">Start plain</button></div>
-          <div class="tiles" id="toppings">
-          <!-- build:toppings --><button type="button" data-id="strawberry" aria-pressed="true"><i class="pic"></i><b>Strawberries</b> <small>₹50</small></button>
-          <button type="button" data-id="gelato" aria-pressed="true"><i class="pic"></i><b>Vanilla gelato</b> <small>₹60</small></button>
-          <button type="button" data-id="cream" aria-pressed="false"><i class="pic"></i><b>Whipped cream</b> <small>₹35</small></button>
-          <button type="button" data-id="blueberry" aria-pressed="false"><i class="pic"></i><b>Blueberries</b> <small>₹55</small></button>
-          <button type="button" data-id="banana" aria-pressed="false"><i class="pic"></i><b>Banana</b> <small>₹30</small></button>
-          <button type="button" data-id="butter" aria-pressed="false"><i class="pic"></i><b>Butter</b> <small>₹20</small></button>
-          <button type="button" data-id="caramelcube" aria-pressed="false"><i class="pic"></i><b>Salted toffee</b> <small>₹40</small></button>
-          <button type="button" data-id="chips" aria-pressed="true"><i class="pic"></i><b>Choc chips</b> <small>₹30</small></button>
-          <button type="button" data-id="pistachio" aria-pressed="false"><i class="pic"></i><b>Pistachios</b> <small>₹45</small></button>
-          <button type="button" data-id="marshmallow" aria-pressed="false"><i class="pic"></i><b>Marshmallows</b> <small>₹30</small></button>
-          <button type="button" data-id="biscuit" aria-pressed="false"><i class="pic"></i><b>Cocoa biscuits</b> <small>₹35</small></button>
-          <button type="button" data-id="sprinkles" aria-pressed="false"><i class="pic"></i><b>Sprinkles</b> <small>₹20</small></button><!-- /build:toppings -->
-          </div>
-        </fieldset>
+        <fieldset><legend>Waffle <small>Choose one</small></legend><div class="picks two" id="batters">
+            <!-- build:batters --><label data-id="classic"><input type="radio" name="batter" value="classic" checked><span>Classic <small>₹149</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="cocoa"><input type="radio" name="batter" value="cocoa"><span>Cocoa <small>₹169</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label><!-- /build:batters -->
+        </div></fieldset>
+        <fieldset><legend>Sauce <small>Choose one</small></legend><div class="picks" id="sauces">
+            <!-- build:sauces --><label data-id="chocolate"><input type="radio" name="sauce" value="chocolate" checked><span class="dot" style="--lo:#35150a;--hi:#6d3417"></span><span>Chocolate <small>₹30</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="caramel"><input type="radio" name="sauce" value="caramel"><span class="dot" style="--lo:#a14a08;--hi:#eda33a"></span><span>Caramel <small>₹30</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="berry"><input type="radio" name="sauce" value="berry"><span class="dot" style="--lo:#8f0a2a;--hi:#e0274f"></span><span>Raspberry <small>₹35</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="pistachio"><input type="radio" name="sauce" value="pistachio"><span class="dot" style="--lo:#8d9b4a;--hi:#d6dea6"></span><span>Pistachio <small>₹45</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="none"><input type="radio" name="sauce" value="none"><span class="dot none"></span><span>No sauce <small>₹0</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label><!-- /build:sauces -->
+        </div></fieldset>
+        <fieldset><legend>Toppings <small>Choose as many as you like</small></legend><div class="tiles" id="toppings">
+            <!-- build:toppings --><label data-id="strawberry"><input type="checkbox" name="topping" value="strawberry" checked><img src="images/topping-strawberry.webp" alt="" width="56" height="56" loading="lazy"><span>Strawberries <small>₹50</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="gelato"><input type="checkbox" name="topping" value="gelato" checked><img src="images/topping-gelato.webp" alt="" width="56" height="56" loading="lazy"><span>Vanilla gelato <small>₹60</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="cream"><input type="checkbox" name="topping" value="cream"><img src="images/topping-cream.webp" alt="" width="56" height="56" loading="lazy"><span>Whipped cream <small>₹35</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="blueberry"><input type="checkbox" name="topping" value="blueberry"><img src="images/topping-blueberry.webp" alt="" width="56" height="56" loading="lazy"><span>Blueberries <small>₹55</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="banana"><input type="checkbox" name="topping" value="banana"><img src="images/topping-banana.webp" alt="" width="56" height="56" loading="lazy"><span>Banana <small>₹30</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="butter"><input type="checkbox" name="topping" value="butter"><img src="images/topping-butter.webp" alt="" width="56" height="56" loading="lazy"><span>Butter <small>₹20</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="caramelcube"><input type="checkbox" name="topping" value="caramelcube"><img src="images/topping-caramelcube.webp" alt="" width="56" height="56" loading="lazy"><span>Salted toffee <small>₹40</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="chips"><input type="checkbox" name="topping" value="chips" checked><img src="images/topping-chips.webp" alt="" width="56" height="56" loading="lazy"><span>Choc chips <small>₹30</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="pistachio"><input type="checkbox" name="topping" value="pistachio"><img src="images/topping-pistachio.webp" alt="" width="56" height="56" loading="lazy"><span>Pistachios <small>₹45</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="marshmallow"><input type="checkbox" name="topping" value="marshmallow"><img src="images/topping-marshmallow.webp" alt="" width="56" height="56" loading="lazy"><span>Marshmallows <small>₹30</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="biscuit"><input type="checkbox" name="topping" value="biscuit"><img src="images/topping-biscuit.webp" alt="" width="56" height="56" loading="lazy"><span>Cocoa biscuits <small>₹35</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label>
+            <label data-id="sprinkles"><input type="checkbox" name="topping" value="sprinkles"><img src="images/topping-sprinkles.webp" alt="" width="56" height="56" loading="lazy"><span>Sprinkles <small>₹20</small></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></label><!-- /build:toppings -->
+        </div></fieldset>
         <div class="ticket">
-          <p class="sum"><span id="recipe" aria-live="polite"></span> <strong id="total"></strong></p>
-          <div class="actions">
-            <button class="solid" id="add" type="button">Add to order</button>
-            <a class="plain" id="order" href="https://wa.me/" target="_blank" rel="noopener">Order on WhatsApp</a>
-            <button class="plain" id="review" type="button" hidden>Review and send</button>
-            <button class="plain" id="copy" type="button" data-copy>Copy order</button>
-          </div>
+          <h3 id="made">Midnight Cocoa</h3>
+          <ul id="receipt"><!-- build:receipt --><li><span>Classic waffle</span><span>₹149</span></li><li><span>Chocolate sauce</span><span>₹30</span></li><li><span>Vanilla gelato</span><span>₹60</span></li><li><span>Strawberries</span><span>₹50</span></li><li><span>Choc chips</span><span>₹30</span></li><!-- /build:receipt --></ul>
           <p class="allergy"><b>Allergies?</b> Our kitchen handles milk, egg, wheat and nuts. Tell us before you order.</p>
+          <div class="actions">
+            <a class="line" id="order" href="https://wa.me/" target="_blank" rel="noopener">Order just this on WhatsApp</a>
+            <button class="line" id="copy" type="button" data-copy>Copy order</button>
+          </div>
+        </div>
+        <div class="bar" id="bar">
+          <p><span>Total</span> <strong id="total"><!-- build:total -->₹319<!-- /build:total --></strong></p>
+          <button class="solid" id="add" type="button">Add to order</button>
+          <button class="line" id="review" type="button" aria-haspopup="dialog" hidden>View order</button>
         </div>
       </div>
     </section>
 
-    <section class="menu" id="menu">
-      <h2>Or let us do it.</h2>
-      <ul id="list">
-        <!-- build:list --><li><button class="see" type="button" data-flavour="0"><b>Midnight Cocoa</b> <span>Hot dark chocolate in every pocket, vanilla gelato on top, strawberries to cut through it.</span> <strong>₹319</strong></button><button class="plain" type="button" data-add="0" aria-label="Add Midnight Cocoa to your order">Add</button></li>
-        <li><button class="see" type="button" data-flavour="1"><b>Salted Caramel</b> <span>Burnt-sugar caramel, sea-salted toffee and ripe banana, with butter melting through the middle.</span> <strong>₹269</strong></button><button class="plain" type="button" data-add="1" aria-label="Add Salted Caramel to your order">Add</button></li>
-        <li><button class="see" type="button" data-flavour="2"><b>Berry Riot</b> <span>Sharp raspberry sauce, two kinds of berry, whipped cream and toasted marshmallows.</span> <strong>₹354</strong></button><button class="plain" type="button" data-add="2" aria-label="Add Berry Riot to your order">Add</button></li>
-        <li><button class="see" type="button" data-flavour="3"><b>Pistachio Cloud</b> <span>A cocoa waffle under warm pistachio cream, with chopped nuts and crisp cocoa biscuits.</span> <strong>₹329</strong></button><button class="plain" type="button" data-add="3" aria-label="Add Pistachio Cloud to your order">Add</button></li><!-- /build:list -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="top"><h2 id="menu-title">Or let us do it.</h2><p>Four signature waffles. Add one as it is, or customise it first.</p></div>
+      <ul class="cards" id="list">
+        <!-- build:cards --><li class="card" style="--bg:#24110b;--bg2:#3d1d11;--ink:#fbe7cd;--disc1:#f6c794;--disc2:#a65d2b">
+          <img src="images/waffle-cocoa.webp" alt="Midnight Cocoa: classic waffle, chocolate sauce, vanilla gelato, strawberries, choc chips" width="720" height="720" loading="lazy">
+          <div class="name"><h3>Midnight Cocoa</h3><strong>₹319</strong></div>
+          <p>Hot dark chocolate in every pocket, vanilla gelato on top, strawberries to cut through it.</p>
+          <ul class="parts"><li>Classic waffle</li><li>Chocolate sauce</li><li>Vanilla gelato</li><li>Strawberries</li><li>Choc chips</li></ul>
+          <div class="actions"><button class="solid" type="button" data-add="0">Add to order<span class="sr">: Midnight Cocoa</span></button><button class="line" type="button" data-customise="0">Customise<span class="sr"> Midnight Cocoa</span></button></div>
+        </li>
+        <li class="card" style="--bg:#0b4450;--bg2:#12606d;--ink:#fdf0d8;--disc1:#a5ded6;--disc2:#1f7f8a">
+          <img src="images/waffle-caramel.webp" alt="Salted Caramel: classic waffle, caramel sauce, butter, salted toffee, banana" width="720" height="720" loading="lazy">
+          <div class="name"><h3>Salted Caramel</h3><strong>₹269</strong></div>
+          <p>Burnt-sugar caramel, sea-salted toffee and ripe banana, with butter melting through the middle.</p>
+          <ul class="parts"><li>Classic waffle</li><li>Caramel sauce</li><li>Butter</li><li>Salted toffee</li><li>Banana</li></ul>
+          <div class="actions"><button class="solid" type="button" data-add="1">Add to order<span class="sr">: Salted Caramel</span></button><button class="line" type="button" data-customise="1">Customise<span class="sr"> Salted Caramel</span></button></div>
+        </li>
+        <li class="card" style="--bg:#f58bab;--bg2:#ffa9c0;--ink:#4a0820;--disc1:#fff0ec;--disc2:#ffc3cf">
+          <img src="images/waffle-berry.webp" alt="Berry Riot: classic waffle, raspberry sauce, whipped cream, strawberries, blueberries, marshmallows" width="720" height="720" loading="lazy">
+          <div class="name"><h3>Berry Riot</h3><strong>₹354</strong></div>
+          <p>Sharp raspberry sauce, two kinds of berry, whipped cream and toasted marshmallows.</p>
+          <ul class="parts"><li>Classic waffle</li><li>Raspberry sauce</li><li>Whipped cream</li><li>Strawberries</li><li>Blueberries</li><li>Marshmallows</li></ul>
+          <div class="actions"><button class="solid" type="button" data-add="2">Add to order<span class="sr">: Berry Riot</span></button><button class="line" type="button" data-customise="2">Customise<span class="sr"> Berry Riot</span></button></div>
+        </li>
+        <li class="card" style="--bg:#bddb80;--bg2:#cfe79b;--ink:#20330d;--disc1:#fdfbdc;--disc2:#e2eda6">
+          <img src="images/waffle-pistachio.webp" alt="Pistachio Cloud: cocoa waffle, pistachio sauce, whipped cream, pistachios, cocoa biscuits" width="720" height="720" loading="lazy">
+          <div class="name"><h3>Pistachio Cloud</h3><strong>₹329</strong></div>
+          <p>A cocoa waffle under warm pistachio cream, with chopped nuts and crisp cocoa biscuits.</p>
+          <ul class="parts"><li>Cocoa waffle</li><li>Pistachio sauce</li><li>Whipped cream</li><li>Pistachios</li><li>Cocoa biscuits</li></ul>
+          <div class="actions"><button class="solid" type="button" data-add="3">Add to order<span class="sr">: Pistachio Cloud</span></button><button class="line" type="button" data-customise="3">Customise<span class="sr"> Pistachio Cloud</span></button></div>
+        </li><!-- /build:cards -->
       </ul>
+      <p class="allergy"><b>Allergies?</b> Our kitchen handles milk, egg, wheat and nuts. Tell us before you order.</p>
     </section>
 
     <!-- build:story --><!-- /build:story -->
     <section class="questions" id="questions">
       <h2>Good to know.</h2>
       <div>
-        <details open><summary>How do I order?</summary><p>Build a waffle or pick one from the menu, add it to your order, then press Order on WhatsApp. WhatsApp opens with everything written out. We only get it once you press send there.</p></details>
+        <details open><summary>How do I order?</summary><p>Build a waffle or pick one from the menu, add it to your order, then press Continue in WhatsApp. WhatsApp opens with everything written out. We only get it once you press send there.</p></details>
         <details><summary>Can I order more than one waffle?</summary><p>Yes. Add each waffle to your order, choose how many of each you want, and send them together in one message.</p></details>
         <details><summary>I have an allergy. What should I do?</summary><p>Our kitchen handles milk, egg, wheat and nuts. Write your allergy in the box when you review your order, so it goes into your message to us.</p></details>
         <details><summary>Do I pay on this website?</summary><p>No. This page never asks for card or bank details.</p></details>
@@ -150,18 +190,24 @@
 
   <dialog id="bag" aria-labelledby="bag-title">
     <div class="head"><h2 id="bag-title" tabindex="-1">Your order</h2><button class="plain" id="bag-close" type="button">Close</button></div>
-    <p id="empty">Nothing here yet. Add a waffle and it will show up here.</p>
+    <p id="undo" hidden><span></span> <button type="button">Undo</button></p>
+    <div id="empty">
+      <img src="images/base-classic-plain.webp" alt="" width="560" height="560" loading="lazy">
+      <p>Nothing here yet. Your waffles will show up here once you add them.</p>
+      <div class="actions"><a class="solid" href="#build">Build your waffle</a><a class="line" href="#menu">Explore menu</a></div>
+    </div>
     <ul id="items"></ul>
     <div id="checkout">
-      <label for="notes">Allergies or requests</label>
-      <textarea id="notes" rows="2" maxlength="300"></textarea>
-      <p class="allergy">Our kitchen handles milk, egg, wheat and nuts.</p>
+      <label for="notes">Allergies or requests <small>(optional)</small></label>
+      <textarea id="notes" rows="2" maxlength="300" aria-describedby="kitchen"></textarea>
+      <p class="allergy" id="kitchen">Our kitchen handles milk, egg, wheat and nuts.</p>
       <p class="sum"><span id="count"></span> <strong id="bag-total"></strong></p>
       <div class="actions">
-        <a class="solid" id="send" href="https://wa.me/" target="_blank" rel="noopener">Order on WhatsApp</a>
-        <button class="plain" type="button" data-copy>Copy order</button>
+        <a class="solid" id="send" href="https://wa.me/" target="_blank" rel="noopener">Continue in WhatsApp</a>
+        <button class="line" type="button" data-copy>Copy order</button>
       </div>
-      <div id="sent" hidden><p role="status"></p><button class="plain" id="fresh" type="button">Start a new order</button></div>
+      <p class="hint" id="hint" role="status"></p>
+      <button class="link" id="fresh" type="button">Empty this order</button>
     </div>
   </dialog>
   <p id="say" role="status"></p>

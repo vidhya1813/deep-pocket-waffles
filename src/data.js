@@ -1,11 +1,11 @@
-// Everything you are likely to change lives in this file: shop name, WhatsApp number, prices, flavours.
+// Everything you are likely to change lives in this file: shop name, prices, flavours, contact details.
+// The one exception is the WhatsApp number, which is a setting called WHATSAPP_NUMBER. See README.md.
 
 export const SHOP = {
   name: 'Deep Pocket',
   url: 'https://deep-pocket-waffles.vercel.app/',
-  // Country code + number, digits only, e.g. '919876543210'.
-  // While this is empty, WhatsApp opens and asks who to send the order to.
-  whatsapp: '',
+  // Filled in from WHATSAPP_NUMBER when the site is built. While that is empty, WhatsApp opens and asks who to send the order to.
+  whatsapp: process.env.WHATSAPP_NUMBER ?? '',
   currency: '₹',
   basePrice: 149,
 
