@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Pocket Waffles</title>
+  <meta name="claude:search" content="An animated ad website for a waffle shop called Deep Pocket. Visitors fall through a sauce whirlpool between four signature waffles shown in 3D, then build their own by choosing a waffle, a sauce and toppings that drop onto it, with a live price and a WhatsApp order link. Bold colours that change with each flavour. Also known as a landing page, menu or waffle builder.">
+  <meta name="description" content="Waffles with pockets deep enough to hold the sauce. Pick a signature or build your own, topping by topping.">
+  <!-- What WhatsApp, Facebook and others show when the link is shared. Addresses here must be complete. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Deep Pocket">
+  <meta property="og:title" content="Deep Pocket Waffles">
+  <meta property="og:description" content="Waffles with pockets deep enough to hold the sauce. Pick a signature or build your own, topping by topping.">
+  <meta property="og:url" content="https://deep-pocket-waffles.vercel.app/">
+  <meta property="og:image" content="https://deep-pocket-waffles.vercel.app/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A chocolate waffle with strawberries and a scoop of vanilla gelato, and the name Deep Pocket">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#24110b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c9822f'/%3E%3Cpath d='M7 8h7v7H7zm11 0h7v7h-7zM7 18h7v7H7zm11 0h7v7h-7z' fill='%2335150a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="dist/app.css">
+</head>
+<body class="loading">
+  <div id="disc" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header>
+    <a class="mark" href="#top">Deep Pocket</a>
+    <nav aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#build">Build yours</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <h1 id="title" aria-live="polite"><span>Midnight</span> <span>Cocoa</span></h1>
+      <div class="pitch">
+        <p id="blurb">Hot dark chocolate in every pocket, vanilla gelato on top, strawberries to cut through it.</p>
+        <div class="actions">
+          <button class="solid" id="next" type="button">Fall into Salted Caramel</button>
+          <a class="plain" href="#build">Add your toppings</a>
+        </div>
+      </div>
+      <button id="portal" type="button" aria-label="Open the waffle"></button>
+      <div class="flavours" id="flavours" role="group" aria-label="Flavours"></div>
+    </section>
+
+    <section class="build" id="build">
+      <div class="window" id="window" aria-hidden="true"></div>
+      <div class="panel">
+        <h2>Fill every pocket.</h2>
+        <div class="row">
+          <fieldset><legend>Waffle</legend><div class="picks" id="batters"></div></fieldset>
+          <fieldset><legend>Sauce</legend><div class="picks" id="sauces"></div></fieldset>
+        </div>
+        <fieldset class="tops"><legend>Toppings</legend><div class="tiles" id="toppings"></div></fieldset>
+        <div class="ticket">
+          <p class="sum"><span id="recipe" aria-live="polite"></span> <strong id="total"></strong></p>
+          <div class="actions">
+            <a class="solid" id="order" href="https://wa.me/" target="_blank" rel="noopener">Order on WhatsApp</a>
+            <button class="plain" id="copy" type="button">Copy order</button>
+            <button class="plain" id="surprise" type="button">Surprise me</button>
+            <button class="plain" id="clear" type="button">Start plain</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu" id="menu">
+      <h2>Or let us do it.</h2>
+      <ul id="list"></ul>
+      <footer>
+        <p class="mark">Deep Pocket</p>
+        <p>Every waffle is made to order. Tell us about allergies before you order: our kitchen handles milk, egg, wheat and nuts.</p>
+        <a class="plain" href="#top">Back to the top</a>
+      </footer>
+    </section>
+  </main>
+
+  <canvas id="vortex" aria-hidden="true"></canvas>
+  <script src="dist/app.js"></script>
+</body>
+</html>

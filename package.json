@@ -1,0 +1,19 @@
+{
+  "name": "deep-pocket-waffles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated 3D ad website for a waffle shop, with a build-your-own toppings feature.",
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.2",
+    "@fontsource/shrikhand": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
