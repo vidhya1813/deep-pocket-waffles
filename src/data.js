@@ -1,11 +1,24 @@
 // Everything you are likely to change lives in this file: shop name, WhatsApp number, prices, flavours.
 
 export const SHOP = {
+  name: 'Deep Pocket',
+  url: 'https://deep-pocket-waffles.vercel.app/',
   // Country code + number, digits only, e.g. '919876543210'.
   // While this is empty, WhatsApp opens and asks who to send the order to.
   whatsapp: '',
   currency: '₹',
   basePrice: 149,
+
+  // Each of these shows up at the bottom of the page once you fill it in. Empty ones stay hidden.
+  phone: '',
+  email: '',
+  address: '',
+  map: '', // the link from Google Maps: Share, Copy link
+  hours: '', // e.g. 'Every day, 11am to 10pm'
+  instagram: '', // full link, e.g. 'https://instagram.com/yourshop'
+  facebook: '',
+  tiktok: '',
+  story: '', // a few sentences about you, shown as "Our story"
 };
 
 export const BATTERS = [
@@ -80,6 +93,7 @@ const by = (list, id) => list.find((x) => x.id === id);
 export const sauceOf = (id) => by(SAUCES, id);
 export const toppingOf = (id) => by(TOPPINGS, id);
 export const batterOf = (id) => by(BATTERS, id);
+export const nameOf = (f) => f.lines.join(' ');
 export const money = (n) => `${SHOP.currency}${n}`;
 
 export function priceOf({ batter, sauce, toppings }) {

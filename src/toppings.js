@@ -275,8 +275,13 @@ const MODELS = {
   },
 };
 
-export function buildModels() {
-  return Object.fromEntries(Object.entries(MODELS).map(([id, make]) => [id, { id, vary: 0.14, ...make() }]));
+export async function buildModels(pause) {
+  const out = {};
+  for (const [id, make] of Object.entries(MODELS)) {
+    out[id] = { id, vary: 0.14, ...make() };
+    await pause();
+  }
+  return out;
 }
 
 // ---- Falling and stacking ----------------------------------------------------------------------

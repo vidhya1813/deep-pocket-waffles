@@ -100,21 +100,7 @@ export class Stage {
     this.root.add(this.tilt);
     this.tilt.add(this.spin);
 
-    this.waffle = makeWaffle(small ? 180 : 204);
-    this.sauce = makeSauce(small ? 180 : 204);
-    this.models = buildModels();
-    this.pile = new Pile(this.models);
-    this.iron = makeIron();
-    this.spin.add(this.waffle.group, this.sauce.mesh, this.pile.group, this.iron.group);
-    this.plate = makePlate();
-    this.tilt.add(this.plate);
-
-    this.stream = makeStream();
-    this.steam = makeSteam();
-    this.orbit = new Orbit(this.models);
-    this.orbit.group.rotation.set(0.34, 0, -0.16);
-    this.root.add(this.stream.mesh, this.steam.group, this.orbit.group);
-
+    this.detail = small ? 180 : 204;
     this.reveal = new Spring(reduced ? 1 : 0, 70, 9.5);
     this.orbitSpread = new Spring(reduced ? 1 : 0, 26, 7.5);
     this.pop = new Spring(1, 60, 10);
@@ -128,6 +114,30 @@ export class Stage {
     this.pour = null;
     this.recede = null;
     this.currentSauce = null;
+  }
+
+  /** Makes the models one at a time, letting the page respond in between. Call once, before anything else. */
+  async build(pause) {
+    await pause();
+    this.waffle = makeWaffle(this.detail);
+    await pause();
+    this.sauce = makeSauce(this.detail);
+    await pause();
+    this.models = await buildModels(pause);
+    this.pile = new Pile(this.models);
+    await pause();
+    this.iron = makeIron();
+    await pause();
+    this.spin.add(this.waffle.group, this.sauce.mesh, this.pile.group, this.iron.group);
+    this.plate = makePlate();
+    this.tilt.add(this.plate);
+
+    this.stream = makeStream();
+    this.steam = makeSteam();
+    this.orbit = new Orbit(this.models);
+    this.orbit.group.rotation.set(0.34, 0, -0.16);
+    this.root.add(this.stream.mesh, this.steam.group, this.orbit.group);
+
     this.pile.onLand = (w) => { this.bump.v -= w * 1.1; };
     this.resize();
   }
@@ -367,7 +377,7 @@ export class Stage {
   compile() { return this.renderer.compileAsync(this.scene, this.camera); }
 
   /** Small pictures of each topping for the buttons, taken from the real models. */
-  thumbnails(size = 168) {
+  async thumbnails(pause, size = 168) {
     const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
     cam.position.set(0, 1.9, 3);
     cam.lookAt(0, 0, 0);
@@ -396,6 +406,7 @@ export class Stage {
       out[id] = this.canvas.toDataURL('image/png');
       this.scene.remove(mesh);
       mesh.dispose();
+      await pause();
     }
     this.root.visible = true;
     this.resize();

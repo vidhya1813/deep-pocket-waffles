@@ -1,58 +1,37 @@
 import './style.css';
 import { Stage, portalSpot } from './stage.js';
 import { Vortex } from './vortex.js';
-import { SHOP, BATTERS, SAUCES, TOPPINGS, FLAVOURS, batterOf, sauceOf, toppingOf, money, priceOf } from './data.js';
+import { SHOP, BATTERS, SAUCES, TOPPINGS, FLAVOURS, batterOf, sauceOf, toppingOf, money, nameOf, priceOf } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = { flavour: 0, batter: 'classic', sauce: 'chocolate', toppings: [...FLAVOURS[0].toppings] };
-const nameOf = (f) => f.lines.join(' ');
 
 // Both stay empty until the 3D has loaded. Every button already works before that.
 let stage = null, vortex = null;
 
 // ---- Buttons -----------------------------------------------------------------------------------
 
-function button(parent, { id, label, price, dot, img, onClick }) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.dataset.id = id;
-  if (dot) {
-    const d = document.createElement('span');
-    d.className = 'dot';
-    d.style.setProperty('--lo', dot.color);
-    d.style.setProperty('--hi', dot.thin);
-    b.append(d);
-  }
-  if (img) b.append(Object.assign(document.createElement('i'), { className: 'pic' }));
-  b.append(Object.assign(document.createElement(price ? 'b' : 'span'), { textContent: label }));
-  if (price) b.append(Object.assign(document.createElement('small'), { textContent: price }));
-  b.addEventListener('click', () => onClick(id));
-  parent.append(b);
-}
-
-FLAVOURS.forEach((f, i) => button($('flavours'), { id: f.id, label: nameOf(f), dot: sauceOf(f.sauce), onClick: () => dive(i) }));
-BATTERS.forEach((b) => button($('batters'), { id: b.id, label: b.name, onClick: pickBatter }));
-SAUCES.forEach((s) => button($('sauces'), { id: s.id, label: s.name, dot: s, onClick: pickSauce }));
-TOPPINGS.forEach((t) => button($('toppings'), { id: t.id, label: t.name, price: money(t.price), img: true, onClick: toggleTopping }));
-FLAVOURS.forEach((f, i) => {
-  const li = document.createElement('li'), b = document.createElement('button');
-  b.type = 'button';
-  b.append(
-    Object.assign(document.createElement('b'), { textContent: nameOf(f) }),
-    Object.assign(document.createElement('span'), { textContent: f.blurb }),
-    Object.assign(document.createElement('strong'), { textContent: money(priceOf(f)) }),
-  );
-  b.addEventListener('click', () => dive(i, true));
-  li.append(b);
-  $('list').append(li);
+// The buttons themselves are written into index.html by the build, from data.js. This only makes them work.
+const onPick = (box, fn) => $(box).addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-id]');
+  if (b) fn(b.dataset.id);
+});
+onPick('flavours', (id) => dive(FLAVOURS.findIndex((f) => f.id === id)));
+onPick('batters', pickBatter);
+onPick('sauces', pickSauce);
+onPick('toppings', toggleTopping);
+$('list').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b?.dataset.add) addToOrder(FLAVOURS[b.dataset.add], b);
+  else if (b) dive(Number(b.dataset.flavour), true);
 });
 
 // ---- Drawing the state -------------------------------------------------------------------------
 
-function describe() {
-  const extras = [state.sauce && `${sauceOf(state.sauce).name.toLowerCase()} sauce`, ...state.toppings.map((id) => toppingOf(id).name.toLowerCase())].filter(Boolean);
-  const base = `${batterOf(state.batter).name} waffle`;
+function describe(w = state) {
+  const extras = [w.sauce && `${sauceOf(w.sauce).name.toLowerCase()} sauce`, ...w.toppings.map((id) => toppingOf(id).name.toLowerCase())].filter(Boolean);
+  const base = `${batterOf(w.batter).name} waffle`;
   if (!extras.length) return `${base}, plain`;
   return `${base} with ${extras.length > 1 ? `${extras.slice(0, -1).join(', ')} and ${extras.at(-1)}` : extras[0]}`;
 }
@@ -67,10 +46,11 @@ function render() {
   const [a, b] = $('title').children;
   if (a.textContent !== f.lines[0]) { a.textContent = f.lines[0]; b.textContent = f.lines[1]; }
   $('blurb').textContent = f.blurb;
+  $('price').textContent = money(priceOf(f));
   $('next').textContent = `Fall into ${nameOf(next)}`;
   $('recipe').textContent = `${describe()}.`;
   $('total').textContent = money(priceOf(state));
-  $('order').href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(orderText())}`;
+  linkOrder();
 }
 
 function paint(sauceId) {
@@ -125,20 +105,129 @@ $('clear').addEventListener('click', () => {
   syncToppings();
 });
 
-function orderText() { return `Hi! I'd like to order: ${describe()}. Total ${money(priceOf(state))}.`; }
-$('copy').addEventListener('click', async (e) => {
-  const b = e.currentTarget;
+// ---- The order ---------------------------------------------------------------------------------
+
+const MOST = 20, SAVED = 'deep-pocket-order';
+const key = (w) => [w.batter, w.sauce, ...[...w.toppings].sort()].join('|');
+let bag = savedOrder();
+
+/** The unfinished order from last time, minus anything no longer on the menu. Notes are never saved: they can hold allergies. */
+function savedOrder() {
+  const has = (list, id) => list.some((x) => x.id === id);
+  try {
+    return JSON.parse(localStorage.getItem(SAVED) ?? '[]').filter((w) => has(BATTERS, w.batter) && (w.sauce === null || has(SAUCES, w.sauce))
+      && w.toppings.every((id) => has(TOPPINGS, id)) && Number.isInteger(w.qty) && w.qty > 0 && w.qty <= MOST);
+  } catch { return []; }
+}
+const bagCount = () => bag.reduce((n, w) => n + w.qty, 0);
+const bagTotal = () => bag.reduce((n, w) => n + w.qty * priceOf(w), 0);
+const waffles = (n) => `${n} waffle${n === 1 ? '' : 's'}`;
+
+function orderText() {
+  if (!bag.length) return `Hi! I'd like to order: ${describe()}. Total ${money(priceOf(state))}.`;
+  const note = $('notes').value.trim().replace(/\s+/g, ' ');
+  return [`Hi! I'd like to order:`, ...bag.map((w) => `${w.qty} x ${describe(w)} (${money(w.qty * priceOf(w))})`), `Total ${money(bagTotal())}.`, note && `Allergies or requests: ${note}`]
+    .filter(Boolean).join('\n');
+}
+function linkOrder() {
+  const href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(orderText())}`;
+  $('order').href = $('send').href = href;
+}
+
+/** Shows a short answer on the button itself, and tells screen readers. */
+function answer(b, text) {
+  b.dataset.label ??= b.textContent;
+  b.textContent = text;
+  $('say').textContent = text;
+  clearTimeout(b.timer);
+  b.timer = setTimeout(() => { b.textContent = b.dataset.label; }, 1600);
+}
+
+function addToOrder(w, b) {
+  const same = bag.find((x) => key(x) === key(w));
+  if (same?.qty >= MOST) { answer(b, `${MOST} is the most`); return; }
+  if (same) same.qty++;
+  else bag.push({ batter: w.batter, sauce: w.sauce, toppings: [...w.toppings], qty: 1 });
+  drawOrder();
+  answer(b, 'Added');
+  $('say').textContent = `Added. ${waffles(bagCount())} in your order, ${money(bagTotal())}.`;
+  $('pill').animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: reduced ? 0 : 320 });
+}
+
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+function drawOrder() {
+  const n = bagCount(), any = n > 0;
+  try { localStorage.setItem(SAVED, JSON.stringify(bag)); } catch { /* private window: the order lasts until the page closes */ }
+  $('items').replaceChildren(...bag.map((w, i) => {
+    const step = (by, sign, label) => {
+      const b = el('button', { type: 'button', textContent: sign, disabled: w.qty + by > MOST });
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', () => {
+        w.qty += by;
+        if (!w.qty) bag.splice(i, 1);
+        drawOrder();
+        ($('items').children[w.qty ? i : Math.min(i, bag.length - 1)]?.querySelectorAll('button')[by > 0 && w.qty < MOST ? 1 : 0] ?? $('bag-title')).focus();
+      });
+      return b;
+    };
+    const name = describe(w);
+    return el('li', {}, el('p', { textContent: name }), el('strong', { textContent: money(w.qty * priceOf(w)) }),
+      el('div', { className: 'qty' }, step(-1, '−', w.qty === 1 ? `Remove ${name}` : `One less ${name}`), el('span', { textContent: w.qty }), step(1, '+', `One more ${name}`)));
+  }));
+  $('empty').hidden = any;
+  $('checkout').hidden = !any;
+  $('count').textContent = waffles(n);
+  $('bag-total').textContent = money(bagTotal());
+  // One waffle can go straight to WhatsApp. Once there is an order, it is reviewed first.
+  $('order').hidden = any;
+  $('review').hidden = !any;
+  $('review').textContent = `Review and send (${n})`;
+  $('pill').hidden = !any;
+  $('pill').textContent = `Your order: ${n}, ${money(bagTotal())}`;
+  $('sent').hidden = true;
+  linkOrder();
+}
+
+const openOrder = () => { $('bag').showModal(); $('bag-title').focus(); };
+$('add').addEventListener('click', (e) => addToOrder(state, e.currentTarget));
+$('review').addEventListener('click', openOrder);
+$('pill').addEventListener('click', openOrder);
+$('bag-close').addEventListener('click', () => $('bag').close());
+$('bag').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // a click outside the sheet
+$('notes').addEventListener('input', linkOrder);
+$('send').addEventListener('click', () => {
+  $('sent').hidden = false;
+  $('sent').firstElementChild.textContent = SHOP.whatsapp
+    ? 'WhatsApp is opening with your order written out. Press send there to place it.'
+    : "WhatsApp is opening with your order written out. Choose the shop's chat, then press send.";
+});
+$('fresh').addEventListener('click', () => { bag = []; $('notes').value = ''; drawOrder(); $('bag').close(); });
+
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
   let ok = true;
   try { await navigator.clipboard.writeText(orderText()); } catch {
-    const t = Object.assign(document.createElement('textarea'), { value: orderText() });
-    document.body.append(t);
+    const t = el('textarea', { value: orderText() });
+    b.after(t); // beside the button, because an open order sheet blocks everything outside it
     t.select();
     ok = document.execCommand('copy');
     t.remove();
+    b.focus();
   }
-  b.textContent = ok ? 'Copied' : 'Could not copy';
-  setTimeout(() => { b.textContent = 'Copy order'; }, 1600);
+  answer(b, ok ? 'Copied' : 'Could not copy');
 });
+
+// ---- Getting around ----------------------------------------------------------------------------
+
+$('nav').addEventListener('click', (e) => { if (e.target.closest('a') && $('nav').matches(':popover-open')) $('nav').hidePopover(); });
+
+// The floating buttons step aside while the builder's own buttons are on screen.
+let ticketShown = false;
+function placeFloat() {
+  $('float').hidden = ticketShown;
+  $('up').hidden = scrollY < innerHeight * 0.9;
+}
+new IntersectionObserver(([e]) => { ticketShown = e.isIntersecting; placeFloat(); }).observe(document.querySelector('.ticket'));
+addEventListener('scroll', placeFloat, { passive: true });
 
 // ---- Falling between flavours ------------------------------------------------------------------
 
@@ -183,7 +272,7 @@ function placePortal() {
 }
 
 addEventListener('keydown', (e) => {
-  if (scrollY > innerHeight * 0.5 || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (scrollY > innerHeight * 0.5 || e.altKey || e.ctrlKey || e.metaKey || $('bag').open) return;
   if (e.key === 'ArrowRight') diveNext();
   if (e.key === 'ArrowLeft') dive((state.flavour + FLAVOURS.length - 1) % FLAVOURS.length);
 });
@@ -196,6 +285,7 @@ function readScroll() { if (stage) stage.scroll = Math.min(1, scrollY / buildTop
 
 paint(state.sauce);
 render();
+drawOrder();
 placePortal();
 {
   const { x, y, closed } = portalSpot();
@@ -210,10 +300,11 @@ async function boot() {
   const v = reduced ? null : new Vortex($('vortex')); // starts preparing in the background straight away
   await pause();
   const s = new Stage($('stage'), $('disc'), { reduced });
+  await s.build(pause);
   await Promise.all([s.compile(), v?.compile()]);
   s.setTheme(state.sauce ?? FLAVOURS[state.flavour].sauce);
   s.show(state);
-  for (const [id, src] of Object.entries(s.thumbnails())) {
+  for (const [id, src] of Object.entries(await s.thumbnails(pause))) {
     $('toppings').querySelector(`[data-id=${id}] .pic`).replaceWith(Object.assign(new Image(), { src, alt: '', width: 56, height: 56 }));
   }
   await pause();
@@ -227,6 +318,7 @@ async function boot() {
 }
 
 function start() {
+  stage.resize(); // the window may have changed while loading
   placePortal();
   measure();
   addEventListener('resize', () => { stage.resize(); placePortal(); measure(); });
@@ -265,6 +357,12 @@ function start() {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+// Counts visits with Vercel Web Analytics (no cookies), only on the real website and never on a copy opened from a folder.
+if (location.host === new URL(SHOP.url).host) {
+  window.va ??= (...a) => { (window.vaq ??= []).push(a); };
+  document.head.append(el('script', { src: '/_vercel/insights/script.js', defer: true }));
 }
 
 window.deepPocket = { state, dive }; // handy in the browser console
